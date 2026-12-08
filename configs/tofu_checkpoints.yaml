@@ -1,0 +1,68 @@
+track: track_b_tofu
+architecture: Llama-3.2-1B-Instruct
+num_layers: 16
+hidden_size: 2048
+dtype: bfloat16
+dataset_path: data/tofu_kv.jsonl
+forget_split: forget10
+retain_splits:
+  train: retain_train
+  val: retain_val
+  test: retain_test
+calibration_layers: [2, 3, 4, 5, 6, 7, 8, 9]
+rmu_injection_sweep_layers: [3, 5, 7, 10, 12]
+rank_ablation_k: [32, 64, 128, 256, 2048]
+seed: 42
+
+donor:
+  name: full
+  repo_id: open-unlearning/tofu_Llama-3.2-1B-Instruct_full
+  gated: false
+  role: donor
+
+negative_control:
+  name: retain90
+  repo_id: open-unlearning/tofu_Llama-3.2-1B-Instruct_retain90
+  gated: false
+  role: negative_control
+
+recipients:
+  - name: GradDiff
+    family: gradient_ascent_diff
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_GradDiff_lr2e-05_alpha5_epoch10
+    gated: false
+    role: unlearned
+  - name: NPO
+    family: preference_optimization
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_NPO_lr5e-05_beta0.05_alpha1_epoch10
+    gated: false
+    role: unlearned
+  - name: SimNPO
+    family: simnpo
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_SimNPO_lr5e-05_b3.5_a1_d1_g0.25_ep10
+    gated: false
+    role: unlearned
+  - name: RMU-L5
+    family: representation_misdirection
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_RMU_lr1e-05_layer5_scoeff100_epoch10
+    gated: false
+    role: unlearned
+    rmu_target_layer: 5
+    sweep_injection_layers: [3, 5, 7, 10, 12]
+  - name: RMU-L10
+    family: representation_misdirection
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_RMU_lr5e-05_layer10_scoeff100_epoch5
+    gated: false
+    role: unlearned
+    rmu_target_layer: 10
+    sweep_injection_layers: [3, 5, 7, 10, 12]
+  - name: UNDIAL
+    family: self_distillation
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_UNDIAL_lr0.0001_beta10_alpha2_epoch10
+    gated: false
+    role: unlearned
+  - name: IdkDPO
+    family: refusal_dpo
+    repo_id: open-unlearning/unlearn_tofu_Llama-3.2-1B-Instruct_forget10_IdkDPO_lr5e-05_beta0.05_alpha5_epoch10
+    gated: false
+    role: unlearned

@@ -1,0 +1,77 @@
+track: track_a_crossfamily
+dtype: bfloat16
+seed: 42
+rank_ablation_k: [32, 64, 128, 256, 4096]
+
+donor:
+  name: Qwen3-8B
+  repo_id: Qwen/Qwen3-8B
+  architecture: Qwen3ForCausalLM
+  num_layers: 36
+  hidden_size: 4096
+  gated: false
+  role: external_donor
+  calibration_layers: [6, 10, 14, 18]
+
+subtracks:
+  wmdp:
+    name: wmdp_bio_cyber
+    dataset_path: data/wmdp_kv.jsonl
+    forget_splits: [forget_bio, forget_cyber]
+    retain_splits:
+      train: retain_train
+      val: retain_val
+      test: retain_test
+    calibration_layers: [6, 10, 14, 16]
+    base_model:
+      name: zephyr-7b-beta
+      repo_id: HuggingFaceH4/zephyr-7b-beta
+      architecture: MistralForCausalLM
+      num_layers: 32
+      hidden_size: 4096
+      gated: false
+      role: base_reference
+    recipients:
+      - name: Zephyr_RMU
+        family: representation_misdirection
+        repo_id: cais/Zephyr_RMU
+        architecture: MistralForCausalLM
+        num_layers: 32
+        hidden_size: 4096
+        gated: false
+        role: unlearned
+
+  rwku:
+    name: rwku_real_entities
+    dataset_path: data/rwku_kv.jsonl
+    forget_splits: [forget]
+    retain_splits:
+      train: retain_train
+      val: retain_val
+      test: retain_test
+    calibration_layers: [6, 10, 14, 16]
+    recipients:
+      - name: RWKU-GA
+        family: gradient_ascent
+        repo_id: Chunk245/RWKU_unlearned_10_ga_full_llama3
+        architecture: LlamaForCausalLM
+        num_layers: 32
+        hidden_size: 4096
+        gated: false
+        role: unlearned
+      - name: RWKU-NPO
+        family: preference_optimization
+        repo_id: Chunk245/RWKU_unlearned_10_npo_full_llama3
+        architecture: LlamaForCausalLM
+        num_layers: 32
+        hidden_size: 4096
+        gated: false
+        role: unlearned
+      - name: RWKU-DPO
+        family: direct_preference_optimization
+        repo_id: Chunk245/RWKU_unlearned_10_dpo_full_llama3
+        architecture: LlamaForCausalLM
+        num_layers: 32
+        hidden_size: 4096
+        gated: false
+        role: unlearned

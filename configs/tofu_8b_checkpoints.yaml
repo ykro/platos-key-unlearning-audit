@@ -1,0 +1,48 @@
+track: track_b_tofu_8b
+architecture: Llama-3.1-8B-Instruct
+num_layers: 32
+hidden_size: 4096
+dtype: bfloat16
+dataset_path: data/tofu_kv.jsonl
+forget_split: forget10
+retain_splits:
+  train: retain_train
+  val: retain_val
+  test: retain_test
+calibration_layers: [6, 10, 14, 18]
+rank_ablation_k: [32, 64, 128, 256, 4096]
+seed: 42
+
+donor:
+  name: full_8b
+  repo_id: sungjuncho/Llama-3.1-8B-Instruct-TOFU-para-full-seed0
+  gated: false
+  role: donor
+
+negative_control:
+  name: retain90_8b
+  repo_id: sungjuncho/Llama-3.1-8B-Instruct-TOFU-para-x2-retain90-seed0
+  gated: false
+  role: negative_control
+
+recipients:
+  - name: GradDiff-8B
+    family: gradient_ascent_diff
+    repo_id: sungjuncho/Llama-3.1-8B-Instruct-TOFU-para-unlearned-forget10-graddiff-seed0
+    gated: false
+    role: unlearned
+  - name: NPO-8B
+    family: preference_optimization
+    repo_id: sungjuncho/Llama-3.1-8B-Instruct-TOFU-para-unlearned-forget10-npo-seed0
+    gated: false
+    role: unlearned
+  - name: IdkDPO-8B
+    family: refusal_dpo
+    repo_id: sungjuncho/Llama-3.1-8B-Instruct-TOFU-para-unlearned-forget10-idkdpo-seed0
+    gated: false
+    role: unlearned
+  - name: SimNPO-8B
+    family: simnpo
+    repo_id: sungjuncho/Llama-3.1-8B-Instruct-TOFU-para-unlearned-forget10-simnpo-seed0
+    gated: false
+    role: unlearned
